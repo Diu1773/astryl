@@ -141,13 +141,15 @@
 
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 
-    // Twinkle as seen through air: each frame a star is dimmed by a new random amount with no
-    // memory of the previous frame. Height on screen stands for height in the sky, so the
-    // effect is full at the bottom edge and a tenth of that at the top.
+    // Twinkle as seen through air: about eight times a second a star is dimmed by a new random
+    // amount with no memory of the previous one, each star on its own count. Height on screen
+    // stands for height in the sky, so the effect is full at the bottom edge and a tenth of
+    // that at the top.
     float up = clamp(gl_Position.y / gl_Position.w * 0.5 + 0.5, 0.0, 1.0);
     float low = 1.0 - 0.9 * sin(up * 1.5708);
     float tick = mod(floor(uTime * 62.5 + 0.5), 4096.0);
-    vColor = mix(vec3(1.0), tint, 0.55) * (1.0 - low * 0.3 * rand2(aStar.z * 311.7, tick));
+    float turn = floor((tick + floor(rand2(aStar.z, 1.0) * 8.0)) / 8.0);
+    vColor = mix(vec3(1.0), tint, 0.55) * (1.0 - low * 0.6 * rand2(aStar.z * 311.7, turn));
 
     // Sprite wide enough to hold the profile down to where it is no longer visible.
     float reach = sqrt(max(pow(255.0 * aStar.x * 1.4, 0.4) - 1.0, 0.2)) * 1.45;
